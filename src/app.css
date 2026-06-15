@@ -1,0 +1,184 @@
+/* ============================================================
+   ytube — "CONSOLE NOIR"
+   A refined, dense, atmospheric dark media-console aesthetic.
+   ============================================================ */
+
+:root {
+  /* surfaces */
+  --bg: #0b0b0e;
+  --bg-elev: #151519;
+  --bg-elev-2: #1c1c22;
+
+  /* lines */
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* type */
+  --text: #ececee;
+  --text-dim: #9a9aa2;
+  --text-faint: #6a6a72;
+
+  /* accent + state */
+  --accent: #ff5a45;
+  --accent-press: #e8412c;
+  --accent-glow: rgba(255, 90, 69, 0.35);
+  --ok: #5be38b;
+  --warn: #ffc24b;
+  --err: #ff5470;
+
+  /* shape */
+  --r: 12px;
+  --r-sm: 8px;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+
+  /* fonts */
+  --font-display: "Syne", "Schibsted Grotesk", -apple-system, system-ui, sans-serif;
+  --font-ui: "Schibsted Grotesk", -apple-system, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* Atmosphere: radial accent glow near the top of the viewport. */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      900px 520px at 50% -8%,
+      var(--accent-glow) 0%,
+      rgba(255, 90, 69, 0.06) 32%,
+      transparent 62%
+    ),
+    radial-gradient(
+      700px 480px at 88% 4%,
+      rgba(91, 227, 139, 0.05) 0%,
+      transparent 55%
+    );
+}
+
+/* Atmosphere: faint film-grain / noise overlay (inline SVG feTurbulence). */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+}
+
+/* keep app content above the atmosphere layers */
+.app-root {
+  position: relative;
+  z-index: 2;
+}
+
+/* ---- typography helpers ---- */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ---- focus rings ---- */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
+}
+
+/* ---- form base ---- */
+button,
+input,
+select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--accent);
+  color: #fff;
+}
+
+/* ---- custom thin dark scrollbar ---- */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 99px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+  background-clip: padding-box;
+}
+
+/* ---- staggered reveal on load ---- */
+@keyframes noir-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: noir-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    animation: none;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,211 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import UrlBar from "$lib/components/UrlBar.svelte";
+  import OptionsRow from "$lib/components/OptionsRow.svelte";
+  import FolderRow from "$lib/components/FolderRow.svelte";
+  import QueueList from "$lib/components/QueueList.svelte";
+  import HistoryList from "$lib/components/HistoryList.svelte";
+  import ClipboardChip from "$lib/components/ClipboardChip.svelte";
+  import { initStores, jobs } from "$lib/stores";
+  import { isActive } from "$lib/jobs";
+  import { api, type DownloadOptions, type Quality } from "$lib/ipc";
+
+  let url = "";
+  let quality: Quality = "P1080";
+  let container = "mp4";
+  let audioOnly = false;
+
+  $: activeCount = $jobs.filter(isActive).length;
+
+  function buildOptions(): DownloadOptions {
+    return audioOnly
+      ? { quality, mode: { AudioOnly: { audio_format: "mp3" } } }
+      : { quality, mode: { Video: { container } } };
+  }
+
+  async function download() {
+    if (!url.trim()) return;
+    try {
+      await api.startDownload(url, buildOptions());
+      url = "";
+    } catch (e) {
+      alert(`Не удалось начать загрузку: ${e}`);
+    }
+  }
+
+  onMount(() => {
+    initStores();
+    api.onTrayDownloadClipboard(async () => {
+      const { readText } = await import("@tauri-apps/plugin-clipboard-manager");
+      const text = (await readText())?.trim() ?? "";
+      if (text) {
+        url = text;
+        download();
+      }
+    });
+  });
+</script>
+
+<div class="app-root">
+  <header class="topbar reveal" style="animation-delay:0ms">
+    <div class="brand">
+      <span class="glyph" aria-hidden="true">▾</span>
+      <span class="wordmark">ytube</span>
+    </div>
+    <div
+      class="status mono"
+      class:on={activeCount > 0}
+      role="status"
+      aria-live="polite"
+    >
+      {#if activeCount > 0}
+        <span class="dot" aria-hidden="true"></span>
+        {activeCount} {activeCount === 1 ? "активна" : "активны"}
+      {:else}
+        <span class="dash" aria-hidden="true">—</span>
+        простаивает
+      {/if}
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="command reveal" style="animation-delay:80ms">
+      <UrlBar bind:value={url} onDownload={download} />
+      <OptionsRow bind:quality bind:container bind:audioOnly />
+      <FolderRow />
+      <ClipboardChip onUse={(u) => (url = u)} />
+    </section>
+
+    <div class="reveal" style="animation-delay:160ms">
+      <QueueList />
+    </div>
+
+    <div class="reveal" style="animation-delay:240ms">
+      <HistoryList />
+    </div>
+  </main>
+</div>
+
+<style>
+  .app-root {
+    min-height: 100vh;
+  }
+
+  /* ---- sticky header ---- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .glyph {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    line-height: 1;
+    box-shadow: 0 0 0 1px var(--accent-press), 0 4px 14px var(--accent-glow);
+    transform: translateY(-1px);
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    border-radius: 999px;
+    color: var(--text-dim);
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .status.on {
+    color: var(--text);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+    box-shadow: 0 0 0 1px var(--accent-glow);
+  }
+  .status .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent-glow);
+    animation: pulse 1.5s ease-out infinite;
+  }
+  .status .dash {
+    color: var(--text-faint);
+  }
+
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 var(--accent-glow);
+    }
+    70% {
+      box-shadow: 0 0 0 6px rgba(255, 90, 69, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(255, 90, 69, 0);
+    }
+  }
+
+  /* ---- content shell ---- */
+  .shell {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 16px 14px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ---- command (hero) card ---- */
+  .command {
+    background: linear-gradient(
+      180deg,
+      var(--bg-elev-2) 0%,
+      var(--bg-elev) 100%
+    );
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .status .dot {
+      animation: none;
+    }
+  }
+</style>

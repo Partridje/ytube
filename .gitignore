@@ -1,0 +1,17 @@
+# Node / frontend
+node_modules/
+dist/
+.vite/
+
+# SvelteKit
+/build/
+/.svelte-kit/
+/package/
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# Rust / Tauri
+src-tauri/target/
+
+# macOS
+.DS_Store
