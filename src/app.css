@@ -16,7 +16,7 @@
   /* type */
   --text: #ececee;
   --text-dim: #9a9aa2;
-  --text-faint: #6a6a72;
+  --text-faint: #84848e;
 
   /* accent + state */
   --accent: #ff5a45;
@@ -29,7 +29,29 @@
   /* shape */
   --r: 12px;
   --r-sm: 8px;
+  --r-xs: 6px;
   --shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+
+  /* motion */
+  --dur-fast: 0.14s;
+  --dur: 0.18s;
+
+  /* type scale */
+  --fs-2xs: 11px;
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 15px;
+  --fs-xl: 17px;
+  --fs-2xl: 22px;
+
+  /* spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 40px;
 
   /* fonts */
   --font-display: "Syne", "Schibsted Grotesk", -apple-system, system-ui, sans-serif;
@@ -54,7 +76,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--fs-md);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -72,12 +94,12 @@ body::after {
     radial-gradient(
       900px 520px at 50% -8%,
       var(--accent-glow) 0%,
-      rgba(255, 90, 69, 0.06) 32%,
+      color-mix(in srgb, var(--accent) 6%, transparent) 32%,
       transparent 62%
     ),
     radial-gradient(
       700px 480px at 88% 4%,
-      rgba(91, 227, 139, 0.05) 0%,
+      color-mix(in srgb, var(--ok) 5%, transparent) 0%,
       transparent 55%
     );
 }

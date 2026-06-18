@@ -58,14 +58,14 @@
     display: flex;
     flex-direction: column;
     gap: 5px;
-    transition: opacity 0.18s ease;
+    transition: opacity var(--dur) ease;
   }
   .field.muted {
     opacity: 0.45;
   }
 
   .cap {
-    font-size: 10.5px;
+    font-size: var(--fs-2xs);
     text-transform: uppercase;
     letter-spacing: 0.08em;
     color: var(--text-faint);
@@ -85,7 +85,7 @@
     color: var(--text);
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.16s ease, background-color 0.16s ease;
+    transition: border-color var(--dur) ease, background-color var(--dur) ease;
   }
   select:hover:not(:disabled) {
     border-color: var(--accent);
@@ -110,8 +110,8 @@
     background: transparent;
     color: var(--text-dim);
     font-weight: 500;
-    font-size: 13px;
-    transition: color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    font-size: var(--fs-sm);
+    transition: color var(--dur) ease, background var(--dur) ease, box-shadow var(--dur) ease;
   }
   .seg:hover:not(.active) {
     color: var(--text);

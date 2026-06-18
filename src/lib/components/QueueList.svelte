@@ -1,15 +1,11 @@
 <script lang="ts">
   import { jobs } from "../stores";
   import QueueItem from "./QueueItem.svelte";
+  import SectionHeader from "./SectionHeader.svelte";
 </script>
 
 <section class="queue">
-  <header class="head">
-    <h2 class="title">Очередь</h2>
-    {#if $jobs.length > 0}
-      <span class="count mono">{$jobs.length}</span>
-    {/if}
-  </header>
+  <SectionHeader title="Очередь" count={$jobs.length} />
 
   {#if $jobs.length === 0}
     <div class="empty">
@@ -27,29 +23,6 @@
 </section>
 
 <style>
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-  .title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 17px;
-    letter-spacing: -0.01em;
-    color: var(--text);
-  }
-  .count {
-    font-size: 12px;
-    color: var(--text-dim);
-    padding: 1px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--bg-elev);
-  }
-
   .items {
     display: flex;
     flex-direction: column;
@@ -68,7 +41,7 @@
     background:
       radial-gradient(
         420px 160px at 50% 0%,
-        rgba(255, 90, 69, 0.05),
+        color-mix(in srgb, var(--accent) 5%, transparent),
         transparent 70%
       ),
       var(--bg-elev);
@@ -88,11 +61,11 @@
     margin: 0;
     color: var(--text);
     font-weight: 500;
-    font-size: 15px;
+    font-size: var(--fs-lg);
   }
   .empty-sub {
     margin: 0;
     color: var(--text-faint);
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
   }
 </style>

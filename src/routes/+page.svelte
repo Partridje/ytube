@@ -6,9 +6,11 @@
   import QueueList from "$lib/components/QueueList.svelte";
   import HistoryList from "$lib/components/HistoryList.svelte";
   import ClipboardChip from "$lib/components/ClipboardChip.svelte";
+  import Toasts from "$lib/components/Toasts.svelte";
   import { initStores, jobs } from "$lib/stores";
   import { isActive } from "$lib/jobs";
   import { api, type DownloadOptions, type Quality } from "$lib/ipc";
+  import { pushToast } from "$lib/toast";
 
   let url = "";
   let quality: Quality = "P1080";
@@ -29,7 +31,7 @@
       await api.startDownload(url, buildOptions());
       url = "";
     } catch (e) {
-      alert(`Не удалось начать загрузку: ${e}`);
+      pushToast(`Не удалось начать загрузку: ${e}`, "error");
     }
   }
 
@@ -84,6 +86,8 @@
       <HistoryList />
     </div>
   </main>
+
+  <Toasts />
 </div>
 
 <style>
@@ -130,7 +134,7 @@
   .wordmark {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 22px;
+    font-size: var(--fs-2xl);
     letter-spacing: -0.02em;
     color: var(--text);
   }
@@ -140,7 +144,7 @@
     align-items: center;
     gap: 8px;
     padding: 5px 12px;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     border-radius: 999px;
     color: var(--text-dim);
     background: var(--bg-elev);
@@ -169,19 +173,19 @@
       box-shadow: 0 0 0 0 var(--accent-glow);
     }
     70% {
-      box-shadow: 0 0 0 6px rgba(255, 90, 69, 0);
+      box-shadow: 0 0 0 6px transparent;
     }
     100% {
-      box-shadow: 0 0 0 0 rgba(255, 90, 69, 0);
+      box-shadow: 0 0 0 0 transparent;
     }
   }
 
   /* ---- content shell ---- */
   .shell {
     width: 100%;
-    max-width: none;
+    max-width: 640px;
     margin: 0 auto;
-    padding: 16px 14px 40px;
+    padding: var(--sp-4) 14px var(--sp-6);
     display: flex;
     flex-direction: column;
     gap: 18px;
@@ -200,7 +204,7 @@
     padding: 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--sp-3);
   }
 
   @media (prefers-reduced-motion: reduce) {

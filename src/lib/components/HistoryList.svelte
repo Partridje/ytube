@@ -1,15 +1,11 @@
 <script lang="ts">
   import { history } from "../stores";
   import { formatBytes } from "../format";
+  import SectionHeader from "./SectionHeader.svelte";
 </script>
 
 <section class="history">
-  <header class="head">
-    <h2 class="title">История</h2>
-    {#if $history.length > 0}
-      <span class="count mono">{$history.length}</span>
-    {/if}
-  </header>
+  <SectionHeader title="История" count={$history.length} />
 
   {#if $history.length === 0}
     <p class="empty">Здесь будут завершённые загрузки.</p>
@@ -29,33 +25,10 @@
 </section>
 
 <style>
-  .head {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .title {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 17px;
-    letter-spacing: -0.01em;
-    color: var(--text);
-  }
-  .count {
-    font-size: 12px;
-    color: var(--text-dim);
-    padding: 1px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
-    background: var(--bg-elev);
-  }
-
   .empty {
     margin: 0;
     color: var(--text-faint);
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
 
   .rows {
@@ -78,7 +51,7 @@
     flex: 1;
     min-width: 0;
     color: var(--text);
-    font-size: 13.5px;
+    font-size: var(--fs-sm);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -90,7 +63,7 @@
     align-items: baseline;
     gap: 12px;
     max-width: 55%;
-    font-size: 11.5px;
+    font-size: var(--fs-2xs);
     color: var(--text-faint);
   }
   .path {

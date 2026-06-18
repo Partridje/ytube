@@ -84,7 +84,7 @@
     background: var(--bg-elev);
     border: 1px solid var(--line);
     border-radius: var(--r);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color var(--dur) ease, box-shadow var(--dur) ease;
   }
   .card.running {
     border-color: color-mix(in srgb, var(--accent) 35%, var(--line-strong));
@@ -100,7 +100,7 @@
     flex: 1;
     min-width: 0;
     font-weight: 500;
-    font-size: 14px;
+    font-size: var(--fs-md);
     color: var(--text);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -115,7 +115,7 @@
     gap: 6px;
     padding: 3px 9px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: var(--fs-2xs);
     font-weight: 600;
     letter-spacing: 0.01em;
     border: 1px solid var(--line-strong);
@@ -195,7 +195,7 @@
     flex-shrink: 0;
     width: 44px;
     text-align: right;
-    font-size: 12.5px;
+    font-size: var(--fs-xs);
     font-weight: 500;
     color: var(--text);
   }
@@ -216,7 +216,7 @@
     align-items: center;
     gap: 7px;
     margin-top: 9px;
-    font-size: 12px;
+    font-size: var(--fs-xs);
     color: var(--text-dim);
   }
   .stats .sep {
@@ -238,9 +238,9 @@
     border: 1px solid var(--line-strong);
     background: var(--bg-elev-2);
     color: var(--text-dim);
-    border-radius: 6px;
+    border-radius: var(--r-xs);
     padding: 1px 8px;
-    font-size: 11px;
+    font-size: var(--fs-2xs);
     flex-shrink: 0;
   }
   .more:hover {
@@ -254,7 +254,7 @@
     border: 1px solid var(--line);
     border-radius: var(--r-sm);
     color: var(--text-dim);
-    font-size: 11.5px;
+    font-size: var(--fs-2xs);
     white-space: pre-wrap;
     word-break: break-word;
     max-height: 180px;

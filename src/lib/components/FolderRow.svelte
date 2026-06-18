@@ -2,6 +2,7 @@
   import { onMount } from "svelte";
   import { open } from "@tauri-apps/plugin-dialog";
   import { api } from "../ipc";
+  import { pushToast } from "../toast";
 
   let dir: string | null = null;
 
@@ -23,7 +24,7 @@
         dir = chosen;
       }
     } catch (e) {
-      alert(`Не удалось сохранить папку: ${e}`);
+      pushToast(`Не удалось сохранить папку: ${e}`, "error");
     }
   }
 
@@ -45,7 +46,7 @@
     background: var(--bg);
     border: 1px solid var(--line);
     border-radius: 999px;
-    font-size: 13px;
+    font-size: var(--fs-sm);
   }
   .glyph {
     font-size: 13px;
@@ -56,7 +57,7 @@
     flex: 1;
     min-width: 0;
     color: var(--text-dim);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -68,9 +69,9 @@
     border-radius: 999px;
     background: var(--bg-elev);
     color: var(--text);
-    font-size: 12px;
+    font-size: var(--fs-xs);
     font-weight: 500;
-    transition: border-color 0.16s ease, background 0.16s ease;
+    transition: border-color var(--dur) ease, background var(--dur) ease;
   }
   .pick:hover {
     border-color: var(--accent);

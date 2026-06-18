@@ -45,10 +45,10 @@
     border: 1px dashed color-mix(in srgb, var(--accent) 50%, var(--line-strong));
     background: color-mix(in srgb, var(--accent) 10%, var(--bg-elev));
     color: var(--text);
-    font-size: 13px;
+    font-size: var(--fs-sm);
     font-weight: 500;
-    transition: background 0.16s ease, border-color 0.16s ease,
-      transform 0.14s ease;
+    transition: background var(--dur) ease, border-color var(--dur) ease,
+      transform var(--dur-fast) ease;
   }
   .chip:hover {
     transform: translateY(-1px);
@@ -60,10 +60,16 @@
     line-height: 1;
   }
   .kbd {
-    font-size: 11px;
+    font-size: var(--fs-2xs);
     color: var(--text-dim);
     border: 1px solid var(--line-strong);
-    border-radius: 5px;
+    border-radius: var(--r-xs);
     padding: 0 5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip:hover {
+      transform: none;
+    }
   }
 </style>

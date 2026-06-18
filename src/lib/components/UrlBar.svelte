@@ -27,7 +27,7 @@
     background: var(--bg);
     border: 1px solid var(--line-strong);
     border-radius: var(--r-sm);
-    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    transition: border-color var(--dur) ease, box-shadow var(--dur) ease;
   }
   .urlbar:focus-within {
     border-color: color-mix(in srgb, var(--accent) 55%, var(--line-strong));
@@ -47,7 +47,7 @@
     background: transparent;
     border: 0;
     color: var(--text);
-    font-size: 15px;
+    font-size: var(--fs-lg);
     letter-spacing: -0.01em;
   }
   input::placeholder {
@@ -67,8 +67,8 @@
     font-weight: 600;
     letter-spacing: -0.01em;
     box-shadow: 0 4px 14px var(--accent-glow);
-    transition: transform 0.14s ease, background 0.14s ease,
-      box-shadow 0.14s ease, opacity 0.14s ease;
+    transition: transform var(--dur-fast) ease, background var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease, opacity var(--dur-fast) ease;
   }
   .go:hover:not(:disabled) {
     transform: translateY(-1px);
@@ -83,5 +83,11 @@
     opacity: 0.4;
     cursor: not-allowed;
     box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .go:hover:not(:disabled) {
+      transform: none;
+    }
   }
 </style>
