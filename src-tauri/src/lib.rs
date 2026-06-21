@@ -1,3 +1,4 @@
+mod audio;
 mod claude;
 mod commands;
 mod format;

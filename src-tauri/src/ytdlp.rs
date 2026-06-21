@@ -110,7 +110,7 @@ pub async fn run_download<F: Fn(crate::progress::Progress) + Send + 'static>(
 /// Directory holding the bundled sidecars (ffmpeg/yt-dlp): the executable's own
 /// directory, both under `tauri dev` (target/<profile>) and in the bundled .app
 /// (Contents/MacOS). Returned as a string for yt-dlp's `--ffmpeg-location`.
-fn sidecar_dir() -> Option<String> {
+pub fn sidecar_dir() -> Option<String> {
     std::env::current_exe()
         .ok()
         .and_then(|exe| exe.parent().map(|p| p.to_string_lossy().to_string()))
