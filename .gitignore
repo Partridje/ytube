@@ -15,3 +15,6 @@ src-tauri/target/
 
 # macOS
 .DS_Store
+
+# Brainstorm visual-companion artifacts (throwaway mockups)
+.superpowers/
