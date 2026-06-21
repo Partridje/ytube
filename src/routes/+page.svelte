@@ -5,12 +5,14 @@
   import FolderRow from "$lib/components/FolderRow.svelte";
   import QueueList from "$lib/components/QueueList.svelte";
   import HistoryList from "$lib/components/HistoryList.svelte";
+  import InsightList from "$lib/components/InsightList.svelte";
   import ClipboardChip from "$lib/components/ClipboardChip.svelte";
   import Toasts from "$lib/components/Toasts.svelte";
   import { initStores, jobs } from "$lib/stores";
   import { isActive } from "$lib/jobs";
   import { api, type DownloadOptions, type Quality } from "$lib/ipc";
   import { pushToast } from "$lib/toast";
+  import { initInsights } from "$lib/insights";
 
   let url = "";
   let quality: Quality = "P1080";
@@ -35,8 +37,19 @@
     }
   }
 
+  async function extractInsight() {
+    if (!url.trim()) return;
+    try {
+      await api.startInsight(url);
+      url = "";
+    } catch (e) {
+      pushToast(`Не удалось начать анализ: ${e}`, "error");
+    }
+  }
+
   onMount(() => {
     initStores();
+    initInsights();
     api.onTrayDownloadClipboard(async () => {
       const { readText } = await import("@tauri-apps/plugin-clipboard-manager");
       const text = (await readText())?.trim() ?? "";
@@ -72,17 +85,21 @@
 
   <main class="shell">
     <section class="command reveal" style="animation-delay:80ms">
-      <UrlBar bind:value={url} onDownload={download} />
+      <UrlBar bind:value={url} onDownload={download} onInsight={extractInsight} />
       <OptionsRow bind:quality bind:container bind:audioOnly />
       <FolderRow />
       <ClipboardChip onUse={(u) => (url = u)} />
     </section>
 
     <div class="reveal" style="animation-delay:160ms">
-      <QueueList />
+      <InsightList />
     </div>
 
     <div class="reveal" style="animation-delay:240ms">
+      <QueueList />
+    </div>
+
+    <div class="reveal" style="animation-delay:320ms">
       <HistoryList />
     </div>
   </main>

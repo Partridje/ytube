@@ -1,6 +1,7 @@
 <script lang="ts">
   export let value = "";
   export let onDownload: () => void;
+  export let onInsight: (() => void) | null = null;
 </script>
 
 <div class="urlbar">
@@ -13,6 +14,11 @@
     placeholder="Вставьте ссылку на видео…"
     on:keydown={(e) => e.key === "Enter" && onDownload()}
   />
+  {#if onInsight}
+    <button class="insight" on:click={onInsight} disabled={!value.trim()}>
+      ✦ Суть
+    </button>
+  {/if}
   <button class="go" on:click={onDownload} disabled={!value.trim()}>
     Скачать
   </button>
@@ -55,6 +61,27 @@
   }
   input:focus {
     outline: none;
+  }
+
+  .insight {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-dim);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    transition: border-color var(--dur-fast) ease, color var(--dur-fast) ease,
+      opacity var(--dur-fast) ease;
+  }
+  .insight:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .insight:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
   }
 
   .go {
