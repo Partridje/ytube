@@ -24,7 +24,8 @@ export async function initInsights(): Promise<void> {
   const [active, entries] = await Promise.all([api.listInsights(), api.listInsightEntries()]);
   const persisted = entries.map(entryToJob);
   insights.set(merge(active, persisted));
-  await api.onInsightsChanged((next) => {
-    insights.update((cur) => merge(next, cur.filter((j) => j.status === "done")));
+  await api.onInsightsChanged(async (next) => {
+    const entries = await api.listInsightEntries();
+    insights.set(merge(next, entries.map(entryToJob)));
   });
 }

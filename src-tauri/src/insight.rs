@@ -178,7 +178,7 @@ impl InsightManager {
             let _ = std::fs::remove_file(&wav);
 
             this.set(&app, &id, |j| j.set_stage(InsightStage::Summarizing)).await;
-            let summary = match crate::claude::summarize(&app, claude_path.as_deref(), &transcript).await {
+            let summary = match crate::claude::summarize(claude_path.as_deref(), &transcript).await {
                 Ok(s) => s,
                 Err(e) => { this.set(&app, &id, |j| j.finish_err(e)).await; return; }
             };

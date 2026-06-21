@@ -1,7 +1,5 @@
 use crate::insight::Summary;
 use std::path::PathBuf;
-use tauri::AppHandle;
-use tauri_plugin_shell::ShellExt;
 
 /// Locate the `claude` binary: explicit override first, then candidate paths.
 pub fn locate_in(override_path: Option<&str>, candidates: &[PathBuf]) -> Option<PathBuf> {
@@ -51,7 +49,6 @@ pub fn parse_response(raw: &str) -> Result<Summary, String> {
 
 /// Run `claude -p <prompt> --output-format json` and parse the summary.
 pub async fn summarize(
-    app: &AppHandle,
     claude_path_override: Option<&str>,
     transcript: &str,
 ) -> Result<Summary, String> {
@@ -59,10 +56,11 @@ pub async fn summarize(
         "Claude Code не найден — установите/залогиньтесь или укажите путь в настройках".to_string()
     })?;
     let prompt = build_prompt(transcript);
-    let output = app
-        .shell()
-        .command(bin.to_string_lossy().to_string())
-        .args(["-p".to_string(), prompt, "--output-format".into(), "json".into()])
+    let output = tokio::process::Command::new(&bin)
+        .arg("-p")
+        .arg(&prompt)
+        .arg("--output-format")
+        .arg("json")
         .output()
         .await
         .map_err(|e| e.to_string())?;
