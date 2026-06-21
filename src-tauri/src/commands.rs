@@ -82,3 +82,58 @@ fn unique_id() -> String {
         .as_nanos();
     format!("job-{nanos}")
 }
+
+use crate::insight::{InsightEntry, InsightJob, InsightManager, InsightStore};
+
+#[tauri::command]
+pub async fn start_insight(
+    app: AppHandle,
+    insights: State<'_, InsightManager>,
+    url: String,
+) -> Result<(), String> {
+    let url = validate_url(&url).map_err(|e| format!("{e:?}"))?;
+    let settings = settings::load(&data_path(&app, "settings.json")).map_err(|e| e.to_string())?;
+    let id = unique_insight_id();
+    insights.start(app.clone(), id, url, settings.whisper_model, settings.claude_path).await;
+    Ok(())
+}
+
+#[tauri::command]
+pub async fn list_insights(insights: State<'_, InsightManager>) -> Result<Vec<InsightJob>, String> {
+    Ok(insights.snapshot().await)
+}
+
+#[tauri::command]
+pub fn list_insight_entries(app: AppHandle) -> Result<Vec<InsightEntry>, String> {
+    InsightStore::new(data_path(&app, "insights.json")).list().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub async fn delete_insight(
+    app: AppHandle,
+    insights: State<'_, InsightManager>,
+    id: String,
+) -> Result<(), String> {
+    insights.forget(&id).await;
+    InsightStore::new(data_path(&app, "insights.json")).remove(&id).map_err(|e| e.to_string())?;
+    let _ = tauri::Emitter::emit(&app, "insights://changed", insights.snapshot().await);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn export_insight(app: AppHandle, id: String) -> Result<String, String> {
+    let entries = InsightStore::new(data_path(&app, "insights.json")).list().map_err(|e| e.to_string())?;
+    let e = entries.into_iter().find(|e| e.id == id).ok_or("not found")?;
+    let dir = resolved_download_dir(&app).ok_or("no download dir")?;
+    let safe: String = e.title.chars().map(|c| if c.is_alphanumeric() { c } else { '_' }).take(60).collect();
+    let path = std::path::Path::new(&dir).join(format!("{safe}.md"));
+    let mut md = format!("# {}\n\n{}\n\n## Ключевое\n", e.title, e.tldr);
+    for p in &e.key_points { md.push_str(&format!("- {p}\n")); }
+    std::fs::write(&path, md).map_err(|e| e.to_string())?;
+    Ok(path.to_string_lossy().to_string())
+}
+
+fn unique_insight_id() -> String {
+    use std::time::{SystemTime, UNIX_EPOCH};
+    format!("ins-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos())
+}

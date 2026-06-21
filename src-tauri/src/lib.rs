@@ -22,6 +22,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_opener::init())
         .manage(crate::queue::QueueManager::new(3))
+        .manage(crate::insight::InsightManager::new())
         .setup(|app| {
             #[cfg(target_os = "macos")]
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
@@ -41,6 +42,11 @@ pub fn run() {
             commands::list_history,
             commands::get_settings,
             commands::save_settings,
+            commands::start_insight,
+            commands::list_insights,
+            commands::list_insight_entries,
+            commands::delete_insight,
+            commands::export_insight,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
