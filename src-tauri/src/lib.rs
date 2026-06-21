@@ -1,6 +1,7 @@
 mod commands;
 mod format;
 mod history;
+mod insight;
 mod models;
 mod progress;
 mod queue;
