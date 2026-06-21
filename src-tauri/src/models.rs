@@ -1,4 +1,7 @@
+use crate::progress::Progress;
 use crate::settings::WhisperModel;
+use futures_util::StreamExt;
+use std::io::Write;
 use std::path::{Path, PathBuf};
 
 pub fn model_filename(model: WhisperModel) -> &'static str {
@@ -23,6 +26,42 @@ pub fn model_path(data_dir: &Path, model: WhisperModel) -> PathBuf {
 
 pub fn needs_download(data_dir: &Path, model: WhisperModel) -> bool {
     !model_path(data_dir, model).exists()
+}
+
+/// Download `model` into `<data_dir>/models/`, invoking `on_progress` with byte progress.
+/// Writes to a `.part` file and renames on success so partial files never look complete.
+pub async fn download<F: Fn(Progress) + Send + 'static>(
+    data_dir: &Path,
+    model: WhisperModel,
+    on_progress: F,
+) -> Result<(), String> {
+    let dest = model_path(data_dir, model);
+    std::fs::create_dir_all(dest.parent().unwrap()).map_err(|e| e.to_string())?;
+    let part = dest.with_extension("part");
+
+    let resp = reqwest::get(download_url(model)).await.map_err(|e| e.to_string())?;
+    if !resp.status().is_success() {
+        return Err(format!("download failed: HTTP {}", resp.status()));
+    }
+    let total = resp.content_length();
+    let mut file = std::fs::File::create(&part).map_err(|e| e.to_string())?;
+    let mut downloaded: u64 = 0;
+    let mut stream = resp.bytes_stream();
+    while let Some(chunk) = stream.next().await {
+        let chunk = chunk.map_err(|e| e.to_string())?;
+        file.write_all(&chunk).map_err(|e| e.to_string())?;
+        downloaded += chunk.len() as u64;
+        on_progress(Progress {
+            downloaded_bytes: downloaded,
+            total_bytes: total,
+            speed_bps: None,
+            eta_secs: None,
+            percent: total.map(|t| if t == 0 { 0.0 } else { (downloaded as f64 / t as f64 * 100.0).min(100.0) }),
+        });
+    }
+    file.flush().map_err(|e| e.to_string())?;
+    std::fs::rename(&part, &dest).map_err(|e| e.to_string())?;
+    Ok(())
 }
 
 #[cfg(test)]
