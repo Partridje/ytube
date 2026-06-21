@@ -140,6 +140,16 @@ impl InsightManager {
             let started = std::time::Instant::now();
             let data_dir = app.path().app_data_dir().expect("app data dir");
 
+            // Best-effort: fetch the video title so the card shows it instead of the URL.
+            if let Ok(json) = crate::ytdlp::fetch_metadata(&app, &url).await {
+                if let Some(t) = serde_json::from_str::<serde_json::Value>(&json)
+                    .ok()
+                    .and_then(|v| v.get("title").and_then(|x| x.as_str()).map(|s| s.to_string()))
+                {
+                    this.set(&app, &id, move |j| j.title = Some(t)).await;
+                }
+            }
+
             if crate::models::needs_download(&data_dir, model) {
                 this.set(&app, &id, |j| j.set_stage(InsightStage::DownloadingModel)).await;
                 let (ap, tp, ip) = (app.clone(), this.clone(), id.clone());
