@@ -8,8 +8,10 @@
   let settings: Settings | null = null;
   // Separate string binding for claude_path to avoid binding null to <input>
   let claudePathInput = "";
+  let closeBtn: HTMLButtonElement | null = null;
 
   onMount(async () => {
+    closeBtn?.focus();
     try {
       settings = await api.getSettings();
       claudePathInput = settings.claude_path ?? "";
@@ -40,21 +42,17 @@
   }
 </script>
 
-<!-- svelte-ignore a11y-no-noninteractive-element-interactions -->
 <!-- svelte-ignore a11y-no-static-element-interactions -->
 <div
   class="backdrop"
-  role="dialog"
-  aria-modal="true"
-  aria-label="Настройки"
   tabindex="-1"
   on:click={handleBackdropClick}
   on:keydown={handleBackdropKeydown}
 >
-  <aside class="panel">
+  <div class="panel" role="dialog" aria-modal="true" aria-label="Настройки">
     <header class="panel-header">
       <h2 class="panel-title">Настройки</h2>
-      <button class="close-btn" aria-label="Закрыть" on:click={onClose}>×</button>
+      <button class="close-btn" aria-label="Закрыть" bind:this={closeBtn} on:click={onClose}>×</button>
     </header>
 
     {#if settings}
@@ -88,7 +86,7 @@
         <span class="text-faint">Загрузка…</span>
       </div>
     {/if}
-  </aside>
+  </div>
 </div>
 
 <style>
@@ -140,7 +138,7 @@
     border-radius: var(--r-xs);
     background: transparent;
     color: var(--text-faint);
-    font-size: 20px;
+    font-size: var(--fs-xl);
     line-height: 1;
     transition: color var(--dur) ease, background var(--dur) ease;
   }
@@ -217,9 +215,10 @@
   input[type="text"]:hover {
     border-color: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
   }
-  input[type="text"]:focus {
+  input[type="text"]:focus-visible {
     outline: none;
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-glow);
   }
 
   @keyframes backdrop-in {
