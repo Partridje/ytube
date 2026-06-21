@@ -24,6 +24,8 @@ export interface Settings {
   filename_template: string;
   max_concurrent: number;
   minimize_to_tray: boolean;
+  whisper_model: "tiny" | "small" | "medium";
+  claude_path: string | null;
 }
 
 export type InsightStage = "downloading_model" | "audio" | "transcribing" | "summarizing";

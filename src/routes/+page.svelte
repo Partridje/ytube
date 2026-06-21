@@ -8,6 +8,7 @@
   import InsightList from "$lib/components/InsightList.svelte";
   import ClipboardChip from "$lib/components/ClipboardChip.svelte";
   import Toasts from "$lib/components/Toasts.svelte";
+  import SettingsPanel from "$lib/components/SettingsPanel.svelte";
   import { initStores, jobs } from "$lib/stores";
   import { isActive } from "$lib/jobs";
   import { api, type DownloadOptions, type Quality } from "$lib/ipc";
@@ -16,6 +17,7 @@
 
   let url = "";
   let quality: Quality = "P1080";
+  let showSettings = false;
   let container = "mp4";
   let audioOnly = false;
 
@@ -67,19 +69,26 @@
       <span class="glyph" aria-hidden="true">▾</span>
       <span class="wordmark">ytube</span>
     </div>
-    <div
-      class="status mono"
-      class:on={activeCount > 0}
-      role="status"
-      aria-live="polite"
-    >
-      {#if activeCount > 0}
-        <span class="dot" aria-hidden="true"></span>
-        {activeCount} {activeCount === 1 ? "активна" : "активны"}
-      {:else}
-        <span class="dash" aria-hidden="true">—</span>
-        простаивает
-      {/if}
+    <div class="topbar-right">
+      <button
+        class="gear"
+        aria-label="Настройки"
+        on:click={() => (showSettings = true)}
+      >⚙</button>
+      <div
+        class="status mono"
+        class:on={activeCount > 0}
+        role="status"
+        aria-live="polite"
+      >
+        {#if activeCount > 0}
+          <span class="dot" aria-hidden="true"></span>
+          {activeCount} {activeCount === 1 ? "активна" : "активны"}
+        {:else}
+          <span class="dash" aria-hidden="true">—</span>
+          простаивает
+        {/if}
+      </div>
     </div>
   </header>
 
@@ -105,6 +114,9 @@
   </main>
 
   <Toasts />
+  {#if showSettings}
+    <SettingsPanel onClose={() => (showSettings = false)} />
+  {/if}
 </div>
 
 <style>
@@ -154,6 +166,30 @@
     font-size: var(--fs-2xl);
     letter-spacing: -0.02em;
     color: var(--text);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gear {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--r-xs);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 16px;
+    line-height: 1;
+    transition: color var(--dur) ease, background var(--dur) ease;
+  }
+  .gear:hover {
+    color: var(--accent);
+    background: var(--bg-elev);
   }
 
   .status {
