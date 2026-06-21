@@ -4,6 +4,20 @@ use serde::{Deserialize, Serialize};
 use std::io;
 use std::path::Path;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WhisperModel {
+    Tiny,
+    Small,
+    Medium,
+}
+
+impl Default for WhisperModel {
+    fn default() -> Self {
+        WhisperModel::Small
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -12,6 +26,8 @@ pub struct Settings {
     pub filename_template: String,
     pub max_concurrent: u32,
     pub minimize_to_tray: bool,
+    pub whisper_model: WhisperModel,
+    pub claude_path: Option<String>,
 }
 
 impl Default for Settings {
@@ -22,6 +38,8 @@ impl Default for Settings {
             filename_template: "%(title)s [%(id)s].%(ext)s".into(),
             max_concurrent: 3,
             minimize_to_tray: true,
+            whisper_model: WhisperModel::Small,
+            claude_path: None,
         }
     }
 }
@@ -57,5 +75,12 @@ mod tests {
         };
         save(&path, &s).unwrap();
         assert_eq!(load(&path).unwrap(), s);
+    }
+
+    #[test]
+    fn insight_defaults() {
+        let s = Settings::default();
+        assert_eq!(s.whisper_model, WhisperModel::Small);
+        assert_eq!(s.claude_path, None);
     }
 }
