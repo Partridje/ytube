@@ -123,7 +123,7 @@ pub async fn delete_insight(
 #[tauri::command]
 pub fn export_insight(app: AppHandle, id: String) -> Result<String, String> {
     let entries = InsightStore::new(data_path(&app, "insights.json")).list().map_err(|e| e.to_string())?;
-    let e = entries.into_iter().find(|e| e.id == id).ok_or("not found")?;
+    let e = entries.into_iter().find(|e| e.id == id).ok_or_else(|| format!("insight {id} not found"))?;
     let dir = resolved_download_dir(&app).ok_or("no download dir")?;
     let safe: String = e.title.chars().map(|c| if c.is_alphanumeric() { c } else { '_' }).take(60).collect();
     let path = std::path::Path::new(&dir).join(format!("{safe}.md"));
