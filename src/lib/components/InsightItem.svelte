@@ -35,8 +35,12 @@
     if (!job.summary) return;
     const bullets = job.summary.key_points.map((p) => `• ${p}`).join("\n");
     const text = `${job.summary.tldr}\n\n${bullets}`;
-    await navigator.clipboard.writeText(text);
-    pushToast("Скопировано", "success");
+    try {
+      await navigator.clipboard.writeText(text);
+      pushToast("Скопировано", "success");
+    } catch (err) {
+      pushToast(String(err), "error");
+    }
   }
 
   async function handleExport() {
@@ -48,12 +52,20 @@
     }
   }
 
-  function handleOpenVideo() {
-    openUrl(job.url);
+  async function handleOpenVideo() {
+    try {
+      await openUrl(job.url);
+    } catch (err) {
+      pushToast(String(err), "error");
+    }
   }
 
-  function handleDelete() {
-    api.deleteInsight(job.id);
+  async function handleDelete() {
+    try {
+      await api.deleteInsight(job.id);
+    } catch (err) {
+      pushToast(String(err), "error");
+    }
   }
 </script>
 
@@ -253,6 +265,11 @@
     background: var(--accent);
     border-radius: 999px;
     transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fill {
+      transition: none;
+    }
   }
   .status {
     font-size: var(--fs-2xs);
