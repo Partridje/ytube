@@ -26,6 +26,29 @@ export interface Settings {
   minimize_to_tray: boolean;
 }
 
+export type InsightStage = "downloading_model" | "audio" | "transcribing" | "summarizing";
+export type InsightStatus = "running" | "done" | "error";
+
+export interface Summary { tldr: string; key_points: string[]; }
+
+export interface InsightJob {
+  id: string;
+  url: string;
+  title: string | null;
+  status: InsightStatus;
+  stage: InsightStage | null;
+  progress: { percent: number | null } | null;
+  summary: Summary | null;
+  message: string | null;
+  created_at: string;
+  duration_secs: number | null;
+}
+
+export interface InsightEntry {
+  id: string; url: string; title: string;
+  tldr: string; key_points: string[]; model: string; created_at: string;
+}
+
 export const api = {
   fetchMetadata: (url: string) => invoke<string>("fetch_metadata", { url }),
   getSettings: () => invoke<Settings>("get_settings"),
@@ -38,4 +61,11 @@ export const api = {
     listen<Job[]>("queue://changed", (e) => cb(e.payload)),
   onTrayDownloadClipboard: (cb: () => void) =>
     listen("tray://download-clipboard", () => cb()),
+  startInsight: (url: string) => invoke<void>("start_insight", { url }),
+  listInsights: () => invoke<InsightJob[]>("list_insights"),
+  listInsightEntries: () => invoke<InsightEntry[]>("list_insight_entries"),
+  deleteInsight: (id: string) => invoke<void>("delete_insight", { id }),
+  exportInsight: (id: string) => invoke<string>("export_insight", { id }),
+  onInsightsChanged: (cb: (jobs: InsightJob[]) => void) =>
+    listen<InsightJob[]>("insights://changed", (e) => cb(e.payload)),
 };
