@@ -1,12 +1,22 @@
 import { defineConfig } from "vite";
 import { sveltekit } from "@sveltejs/kit/vite";
+import { svelteTesting } from "@testing-library/svelte/vite";
 
 // @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
 
 // https://vite.dev/config/
 export default defineConfig(async () => ({
-  plugins: [sveltekit()],
+  plugins: [sveltekit(), svelteTesting()],
+
+  test: {
+    environment: "jsdom",
+    alias: {
+      "@tauri-apps/api/core": new URL("./src/test-stubs/tauri-core.js", import.meta.url).pathname,
+      "@tauri-apps/api/event": new URL("./src/test-stubs/tauri-event.js", import.meta.url).pathname,
+      "@tauri-apps/plugin-opener": new URL("./src/test-stubs/tauri-opener.js", import.meta.url).pathname,
+    },
+  },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
